@@ -1,0 +1,12 @@
+# Yerel / özel dosyalar
+references/
+*.7z
+.claude/
+
+# Sistem
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.env
+.env.*

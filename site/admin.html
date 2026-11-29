@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Rustik Bakery · Yönetim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F3EADB; --paper-2: #ECDFC9; --cream: #FAF5EC; --ink: #2B2116; --ink-2: #5A4A38; --muted: #66543F;
+      --olive: #4F5B2A; --olive-d: #36401C; --berry: #7E2F22; --line: rgba(43, 33, 22, .16); --line-strong: rgba(43, 33, 22, .4);
+      --f-display: "Cormorant", Georgia, serif; --f-ui: "Manrope", system-ui, sans-serif; --r: 12px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-ui); -webkit-font-smoothing: antialiased; }
+    a { color: var(--olive-d); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(243, 234, 219, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top__logo { font: 600 24px/1 var(--f-display); letter-spacing: .01em; }
+    .top__logo em { font-style: italic; color: var(--olive); }
+    .top__tag { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .top__sp { flex: 1; }
+    .top__user { font-size: 13px; color: var(--muted); max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    main { max-width: 880px; margin: 0 auto; padding: 24px 16px 80px; }
+    h1, h2 { font-family: var(--f-display); font-weight: 600; line-height: 1.1; margin: 0 0 8px; }
+    h1 { font-size: 34px; } h2 { font-size: 28px; }
+    .muted { color: var(--muted); }
+    .card { background: var(--cream); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+    .narrow { max-width: 420px; margin: 8vh auto 0; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--olive); color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .btn:hover { background: var(--olive-d); }
+    .btn:disabled { opacity: .55; cursor: progress; }
+    .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .btn--ghost:hover { background: var(--paper-2); }
+    .btn--sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+    .btn--danger { background: transparent; color: var(--berry); box-shadow: inset 0 0 0 1px rgba(126, 47, 34, .4); }
+    .btn--danger:hover { background: rgba(126, 47, 34, .08); }
+    .icon { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: transparent; cursor: pointer; color: var(--ink-2); }
+    .icon:hover:not(:disabled) { background: var(--paper-2); }
+    .icon:disabled { opacity: .25; cursor: default; }
+
+    .f { display: block; margin-bottom: 16px; }
+    .f > span { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+    .f small, .hint { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+    input[type=text], input[type=email], input[type=password], select, textarea {
+      width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--olive); box-shadow: 0 0 0 3px rgba(79, 91, 42, .18); }
+    input[readonly] { background: var(--paper-2); color: var(--muted); }
+    textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .check { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 4px 0 20px; cursor: pointer; }
+    .check input { width: 20px; height: 20px; accent-color: var(--olive); }
+    .err { color: var(--berry); font-size: 13.5px; min-height: 1.2em; margin: 4px 0 12px; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: var(--ink-2); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+    .tab.is-on { background: var(--ink); color: var(--cream); box-shadow: none; }
+    .list-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+    .list-head p { margin: 4px 0 0; }
+
+    .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .rowi { display: grid; grid-template-columns: auto 64px 1fr auto; align-items: center; gap: 12px; background: var(--cream); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px 8px 6px; }
+    .rowi__move { display: grid; }
+    .rowi__move .icon { width: 28px; height: 24px; }
+    .rowi img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--paper-2); }
+    .rowi__t { font-weight: 600; overflow-wrap: anywhere; }
+    .rowi__s { font-size: 13px; color: var(--muted); }
+    .rowi__acts { display: flex; gap: 6px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r); }
+
+    .edit-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .edit-head h2 { margin: 0; }
+    .actions { position: sticky; bottom: 0; display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 0 4px; margin-top: 8px; background: linear-gradient(transparent, var(--cream) 30%); }
+
+    .imgbox { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: start; }
+    .imgbox__pv { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--paper-2); border: 1px solid var(--line); }
+    .imgbox__pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .imgbox__pv.is-focus { cursor: crosshair; }
+    .imgbox__dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.3); pointer-events: none; }
+    .imgbox__none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
+    .file-btn { position: relative; overflow: hidden; }
+    .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    .grp { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff8; }
+    .grp__head { display: flex; gap: 8px; margin-bottom: 8px; }
+    .grp textarea { min-height: 120px; }
+
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--cream); padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; transition: .25s; max-width: calc(100vw - 32px); text-align: center; z-index: 50; }
+    .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+    .toast.is-err { background: var(--berry); }
+
+    @media (max-width: 640px) {
+      .top__tag, .top__user { display: none; }
+      h1 { font-size: 28px; }
+      .list-head { flex-direction: column; }
+      .rowi { grid-template-columns: auto 52px 1fr; }
+      .rowi img { width: 52px; height: 52px; }
+      .rowi__acts { grid-column: 2 / -1; }
+      .imgbox { grid-template-columns: 1fr; }
+      .imgbox__pv { max-width: 240px; }
+      .row2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <span class="top__logo">Rustik <em>Bakery</em></span>
+    <span class="top__tag">Yönetim</span>
+    <span class="top__sp"></span>
+    <span class="top__user" data-user></span>
+    <a class="btn btn--ghost btn--sm" href="./" target="_blank" rel="noopener">Siteyi aç</a>
+    <button class="btn btn--ghost btn--sm" data-logout hidden>Çıkış</button>
+  </header>
+
+  <main>
+    <p class="muted" data-view="boot">Yükleniyor…</p>
+
+    <!-- Giriş -->
+    <section class="card narrow" data-view="login" hidden>
+      <h1>Giriş yap</h1>
+      <p class="muted">Site içeriğini düzenlemek için yönetici hesabınızla giriş yapın.</p>
+      <form data-login-form>
+        <label class="f"><span>E-posta</span><input type="email" name="email" autocomplete="username" required /></label>
+        <label class="f"><span>Şifre</span><input type="password" name="password" autocomplete="current-password" required /></label>
+        <p class="err" data-login-err></p>
+        <button class="btn" type="submit" style="width:100%">Giriş yap</button>
+      </form>
+      <p style="margin:16px 0 0;text-align:center"><a href="#" data-forgot>Şifremi unuttum</a></p>
+    </section>
+
+    <!-- Yeni şifre -->
+    <section class="card narrow" data-view="reset" hidden>
+      <h1>Yeni şifre</h1>
+      <form data-reset-form>
+        <label class="f"><span>Yeni şifre</span><input type="password" name="password" minlength="8" autocomplete="new-password" required /><small>En az 8 karakter.</small></label>
+        <p class="err" data-reset-err></p>
+        <button class="btn" type="submit" style="width:100%">Şifreyi kaydet</button>
+      </form>
+    </section>
+
+    <!-- Yetkisiz -->
+    <section class="card narrow" data-view="denied" hidden>
+      <h1>Yetki yok</h1>
+      <p class="muted">Bu hesapla giriş yapıldı ama içerik düzenleme yetkisi tanımlı değil. Kurulumu yapan kişiden hesabınızı yönetici olarak eklemesini isteyin.</p>
+      <button class="btn btn--ghost" data-logout>Çıkış yap</button>
+    </section>
+
+    <!-- Liste -->
+    <section data-view="list" hidden>
+      <nav class="tabs" role="tablist" data-tabs></nav>
+      <div class="list-head">
+        <div><h1 data-list-title></h1><p class="muted" data-list-hint></p></div>
+        <button class="btn" data-new>+ Yeni ekle</button>
+      </div>
+      <ul class="rows" data-rows></ul>
+    </section>
+
+    <!-- Düzenleme -->
+    <section data-view="edit" hidden>
+      <div class="edit-head">
+        <button class="btn btn--ghost btn--sm" data-back>← Liste</button>
+        <h2 data-edit-title></h2>
+      </div>
+      <form class="card" data-form novalidate>
+        <div data-fields></div>
+        <p class="err" data-form-err></p>
+        <div class="actions">
+          <button class="btn" type="submit" data-save>Kaydet</button>
+          <button class="btn btn--ghost" type="button" data-back>Vazgeç</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js"></script>
+  <script src="assets/js/supabase-config.js?v=13"></script>
+  <script>
+  (() => {
+    const cfg = window.RUSTIK_SUPABASE;
+    const sb = window.supabase.createClient(cfg.url, cfg.key);
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+    const pic = (p) => (!p ? '' : /^https?:\/\//.test(p) ? p : 'assets/img/ig/' + p);
+    const PUBLIC_PREFIX = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/`;
+    const IMG_MIN = 1200;   // en uzun kenar en az bu kadar piksel olmalı (HD)
+    const IMG_MAX = 2000;   // yüklemeden önce bu boyuta küçültülür
+
+    const CATS = { kek: 'Kek & Brownie', serbetli: 'Şerbetli & Geleneksel', hamur: 'Hamur İşi', saglikli: 'Sağlıklı' };
+    const GRPS = { dunya: 'Dünya pastaneleri', anadolu: 'Anadolu & Balkanlar' };
+
+    const TYPES = {
+      recipes: {
+        label: 'Tarifler', key: 'id',
+        hint: 'Ürün kartlarında, tarif defterinde ve Instagram ızgarasında görünür.',
+        title: (r) => r.name, sub: (r) => [CATS[r.cat], r.oven, r.time].filter(Boolean).join(' · '),
+        blank: () => ({ cat: 'kek', pos: '50% 50%', groups: [{ t: 'Malzemeler', items: [] }], steps: [], published: true }),
+        fields: [
+          { k: 'name', l: 'Tarif adı', req: true, ph: '3 Çikolatalı Vişneli Brownie' },
+          { k: 'short', l: 'Kısa ad', req: true, ph: 'Brownie', hint: 'Sekmelerde ve küçük kartlarda görünür.' },
+          { k: 'id', l: 'Bağlantı kodu', t: 'slug', hint: 'Tarif adından otomatik oluşur. Kaydettikten sonra değiştirilemez.' },
+          { k: 'cat', l: 'Kategori', t: 'select', opts: CATS, req: true },
+          { k: 'img', l: 'Fotoğraf', t: 'image', req: true, focus: true },
+          { k: 'reel', l: 'Instagram video linki', t: 'ig', kind: 'reel', hint: 'Reel linkini yapıştırın. Boş bırakılırsa “videoyu izle” düğmesi gizlenir.' },
+          { k: 'date_label', l: 'Paylaşım tarihi', ph: 'Mayıs 2025' },
+          { k: 'intro', l: 'Kısa açıklama', t: 'textarea', req: true },
+          { row: [{ k: 'oven', l: 'Fırın derecesi', ph: '170°C' }, { k: 'time', l: 'Pişirme süresi', ph: '25–35 dk' }] },
+          { k: 'groups', l: 'Malzemeler', t: 'groups' },
+          { k: 'steps', l: 'Yapılışı', t: 'lines', hint: 'Her satıra bir adım yazın.' },
+          { k: 'note', l: 'Şefin notu', t: 'textarea' },
+          { k: 'published', l: 'Sitede göster', t: 'check' },
+        ],
+      },
+      archive: {
+        label: 'Arşiv', key: 'id',
+        hint: '“Sicilya’dan Hatay’a” galerisindeki kartlar. Her kart Instagram gönderisine açılır.',
+        title: (a) => a.name, sub: (a) => [a.origin, GRPS[a.grp]].filter(Boolean).join(' · '),
+        blank: () => ({ grp: 'dunya', published: true }),
+        fields: [
+          { k: 'name', l: 'Tatlının adı', req: true, ph: 'Cannoli' },
+          { row: [{ k: 'origin', l: 'Kökeni', ph: 'Sicilya' }, { k: 'grp', l: 'Grup', t: 'select', opts: GRPS, req: true }] },
+          { k: 'img', l: 'Fotoğraf', t: 'image', req: true },
+          { k: 'post_id', l: 'Instagram gönderi linki', t: 'ig', kind: 'p', req: true },
+          { k: 'line', l: 'Tek cümlelik açıklama', t: 'textarea' },
+          { k: 'published', l: 'Sitede göster', t: 'check' },
+        ],
+      },
+      posts: {
+        label: 'Instagram', key: 'id',
+        hint: '“Mutfaktan kareler” ızgarasına, tariflerin yanına eklenen diğer gönderiler.',
+        title: (p) => p.title, sub: (p) => p.date_label || '',
+        blank: () => ({ published: true }),
+        fields: [
+          { k: 'title', l: 'Başlık', req: true, ph: 'Aşure' },
+          { k: 'img', l: 'Fotoğraf', t: 'image', req: true },
+          { k: 'reel', l: 'Instagram video linki', t: 'ig', kind: 'reel', req: true },
+          { k: 'date_label', l: 'Paylaşım tarihi', ph: 'Temmuz 2025' },
+          { k: 'published', l: 'Sitede göster', t: 'check' },
+        ],
+      },
+    };
+    const flatFields = (type) => TYPES[type].fields.flatMap((f) => f.row || [f]);
+
+    /* ---------------- Yardımcılar ---------------- */
+    let toastT;
+    function toast(msg, err = false) {
+      const t = $('[data-toast]');
+      t.textContent = msg; t.classList.toggle('is-err', err); t.classList.add('is-on');
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), err ? 5000 : 2600);
+    }
+    function show(view) {
+      $$('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== view));
+      window.scrollTo(0, 0);
+    }
+    const TR = { ç: 'c', ğ: 'g', ı: 'i', i: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+    const slugify = (s) => String(s || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => TR[c])
+      .normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    const igCode = (v) => {
+      const s = String(v || '').trim();
+      const m = s.match(/instagram\.com\/(?:[^/?#]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+      return m ? m[1] : s.replace(/[^A-Za-z0-9_-]/g, '');
+    };
+    const igUrl = (code, kind) => (code ? `https://www.instagram.com/${kind}/${code}/` : '');
+    const storagePath = (url) => (url && url.startsWith(PUBLIC_PREFIX) ? decodeURIComponent(url.slice(PUBLIC_PREFIX.length)) : null);
+    const friendly = (e) => {
+      const m = e?.message || String(e);
+      if (e?.code === '23505') return 'Bu bağlantı kodu zaten kullanılıyor. Farklı bir kod yazın.';
+      if (/row-level security|permission denied|42501/i.test(m) || e?.code === '42501') return 'Bu işlem için yetkiniz yok. Çıkış yapıp yeniden giriş yapmayı deneyin.';
+      if (/JWT|expired/i.test(m)) return 'Oturum süresi doldu. Lütfen yeniden giriş yapın.';
+      if (/Failed to fetch|NetworkError/i.test(m)) return 'İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+      return 'Bir hata oluştu: ' + m;
+    };
+
+    /* ---------------- Oturum ---------------- */
+    let recovering = /type=recovery/.test(location.hash);
+    const hashErr = new URLSearchParams(location.hash.slice(1));
+    if (hashErr.get('error_code')) {
+      recovering = false;
+      $('[data-login-err]').textContent = hashErr.get('error_code') === 'otp_expired'
+        ? 'Bu şifre sıfırlama bağlantısının süresi dolmuş. E-postanızı yazıp “Şifremi unuttum”a tekrar basın.'
+        : 'Bağlantı geçersiz: ' + (hashErr.get('error_description') || hashErr.get('error_code'));
+      history.replaceState(null, '', location.pathname);
+    }
+
+    async function boot() {
+      if (recovering) return show('reset');
+      const { data: { session } } = await sb.auth.getSession();
+      $$('[data-logout]').forEach((b) => (b.hidden = !session));
+      $('[data-user]').textContent = session?.user?.email || '';
+      if (!session) return show('login');
+      const { data: ok, error } = await sb.rpc('is_admin');
+      if (error) { toast(friendly(error), true); return show('denied'); }
+      if (!ok) return show('denied');
+      renderTabs();
+      show('list');
+      loadRows();
+    }
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') { recovering = true; show('reset'); }
+      if (event === 'SIGNED_OUT') { $$('[data-logout]').forEach((b) => (b.hidden = true)); $('[data-user]').textContent = ''; show('login'); }
+    });
+
+    $('[data-login-form]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, btn = $('button', f), err = $('[data-login-err]');
+      err.textContent = ''; btn.disabled = true;
+      const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+      btn.disabled = false;
+      if (error) { err.textContent = /invalid/i.test(error.message) ? 'E-posta veya şifre hatalı.' : friendly(error); return; }
+      f.reset();
+      boot();
+    });
+
+    $('[data-forgot]').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = $('[data-login-form]').email.value.trim();
+      const err = $('[data-login-err]');
+      if (!email) { err.textContent = 'Önce e-posta adresinizi yazın, sonra “Şifremi unuttum”a basın.'; return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+      if (error) { err.textContent = friendly(error); return; }
+      err.textContent = '';
+      toast('Şifre sıfırlama bağlantısı e-postanıza gönderildi.');
+    });
+
+    $('[data-reset-form]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, err = $('[data-reset-err]');
+      const { error } = await sb.auth.updateUser({ password: f.password.value });
+      if (error) { err.textContent = friendly(error); return; }
+      recovering = false;
+      history.replaceState(null, '', location.pathname);
+      toast('Şifreniz güncellendi.');
+      boot();
+    });
+
+    $$('[data-logout]').forEach((b) => b.addEventListener('click', () => sb.auth.signOut()));
+
+    /* ---------------- Liste ---------------- */
+    let tab = 'recipes', rows = [];
+
+    function renderTabs() {
+      $('[data-tabs]').innerHTML = Object.entries(TYPES).map(([k, t]) =>
+        `<button class="tab${k === tab ? ' is-on' : ''}" role="tab" aria-selected="${k === tab}" data-tab="${k}">${t.label}</button>`).join('');
+      $('[data-list-title]').textContent = TYPES[tab].label;
+      $('[data-list-hint]').textContent = TYPES[tab].hint;
+    }
+    $('[data-tabs]').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return;
+      tab = b.dataset.tab; renderTabs(); loadRows();
+    });
+
+    async function loadRows() {
+      $('[data-rows]').innerHTML = '<li class="empty">Yükleniyor…</li>';
+      const { data, error } = await sb.from(tab).select('*').order('sort').order('created_at');
+      if (error) { $('[data-rows]').innerHTML = `<li class="empty">${esc(friendly(error))}</li>`; return; }
+      rows = data; renderRows();
+    }
+
+    function renderRows() {
+      const T = TYPES[tab];
+      $('[data-rows]').innerHTML = rows.length ? rows.map((r, i) => `
+        <li class="rowi">
+          <div class="rowi__move">
+            <button class="icon" data-move="-1" data-i="${i}" aria-label="Yukarı taşı" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button class="icon" data-move="1" data-i="${i}" aria-label="Aşağı taşı" ${i === rows.length - 1 ? 'disabled' : ''}>▼</button>
+          </div>
+          <img src="${esc(pic(r.img))}" alt="" loading="lazy" style="object-position:${esc(r.pos || '50% 50%')}" />
+          <div>
+            <div class="rowi__t">${esc(T.title(r))}${r.published ? '' : '<span class="badge">Gizli</span>'}</div>
+            <div class="rowi__s">${esc(T.sub(r))}</div>
+          </div>
+          <div class="rowi__acts">
+            <button class="btn btn--ghost btn--sm" data-edit="${i}">Düzenle</button>
+            <button class="btn btn--danger btn--sm" data-del="${i}">Sil</button>
+          </div>
+        </li>`).join('') : '<li class="empty">Henüz kayıt yok. “+ Yeni ekle” ile başlayın.</li>';
+    }
+
+    $('[data-rows]').addEventListener('click', async (e) => {
+      const mv = e.target.closest('[data-move]'), ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+      if (mv) return move(+mv.dataset.i, +mv.dataset.move);
+      if (ed) return openEditor(rows[+ed.dataset.edit]);
+      if (dl) return removeRow(rows[+dl.dataset.del]);
+    });
+
+    async function move(i, d) {
+      const j = i + d; if (j < 0 || j >= rows.length) return;
+      [rows[i], rows[j]] = [rows[j], rows[i]];
+      renderRows();
+      const K = TYPES[tab].key;
+      const changes = rows.map((r, k) => ({ r, s: (k + 1) * 10 })).filter((x) => x.r.sort !== x.s);
+      try {
+        await Promise.all(changes.map(async (x) => {
+          const { error } = await sb.from(tab).update({ sort: x.s }).eq(K, x.r[K]);
+          if (error) throw error;
+          x.r.sort = x.s;
+        }));
+      } catch (err) { toast(friendly(err), true); loadRows(); }
+    }
+
+    async function removeRow(r) {
+      const T = TYPES[tab];
+      if (!confirm(`“${T.title(r)}” silinsin mi?\n\nBu işlem geri alınamaz. Sadece gizlemek isterseniz “Düzenle”den “Sitede göster” işaretini kaldırın.`)) return;
+      const { error } = await sb.from(tab).delete().eq(T.key, r[T.key]);
+      if (error) return toast(friendly(error), true);
+      const p = storagePath(r.img);
+      if (p) await sb.storage.from(cfg.bucket).remove([p]);
+      toast('Silindi.');
+      loadRows();
+    }
+
+    $('[data-new]').addEventListener('click', () => openEditor(null));
+
+    /* ---------------- Düzenleme ---------------- */
+    let editing = null, draft = null, dirty = false, slugTouched = false;
+
+    function fieldHTML(f) {
+      const v = draft[f.k];
+      const label = `<span>${esc(f.l)}${f.req ? ' *' : ''}</span>`;
+      const hint = f.hint ? `<small>${esc(f.hint)}</small>` : '';
+      switch (f.t) {
+        case 'select':
+          return `<label class="f">${label}<select name="${f.k}">${Object.entries(f.opts).map(([k, l]) =>
+            `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${hint}</label>`;
+        case 'textarea':
+          return `<label class="f">${label}<textarea name="${f.k}">${esc(v)}</textarea>${hint}</label>`;
+        case 'lines':
+          return `<label class="f">${label}<textarea name="${f.k}" style="min-height:150px">${esc((v || []).join('\n'))}</textarea>${hint}</label>`;
+        case 'check':
+          return `<label class="check"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''} /> ${esc(f.l)}</label>`;
+        case 'slug':
+          return `<label class="f">${label}<input type="text" name="${f.k}" value="${esc(v)}" ${editing ? 'readonly' : ''} pattern="[a-z0-9-]+" />${hint}</label>`;
+        case 'ig':
+          return `<label class="f">${label}<input type="text" name="${f.k}" value="${esc(igUrl(v, f.kind))}" placeholder="https://www.instagram.com/${f.kind}/…" inputmode="url" />${hint}</label>`;
+        case 'groups':
+          return `<div class="f">${label}<div data-groups>${(v || []).map(groupHTML).join('')}</div>
+            <button type="button" class="btn btn--ghost btn--sm" data-add-group>+ Malzeme grubu ekle</button>
+            <small>Örneğin “Keki için”, “Kaplaması için”. Her satıra bir malzeme yazın.</small></div>`;
+        case 'image':
+          return `<div class="f">${label}<div class="imgbox">
+              <div class="imgbox__pv${f.focus ? ' is-focus' : ''}" data-pv>${previewInner()}</div>
+              <div>
+                <span class="btn btn--ghost file-btn">${v ? 'Fotoğrafı değiştir' : 'Fotoğraf seç'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-file /></span>
+                <small>En az ${IMG_MIN} piksel genişliğinde, net bir fotoğraf seçin. Fotoğraf yüklenmeden önce otomatik olarak küçültülür.</small>
+                ${f.focus ? '<small><b>Odak noktası:</b> Kartlarda fotoğraf kırpılır. Önizlemede tatlının ortasına dokunarak hangi kısmın görüneceğini seçin.</small>' : ''}
+                <small data-img-status></small>
+              </div>
+            </div></div>`;
+        default:
+          return `<label class="f">${label}<input type="text" name="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph || '')}" />${hint}</label>`;
+      }
+    }
+    const groupHTML = (g) => `
+      <div class="grp">
+        <div class="grp__head">
+          <input type="text" data-g-title value="${esc(g.t)}" placeholder="Grup adı (ör. Malzemeler)" />
+          <button type="button" class="icon" data-del-group aria-label="Grubu sil">✕</button>
+        </div>
+        <textarea data-g-items placeholder="200 gr un&#10;3 yumurta">${esc((g.items || []).join('\n'))}</textarea>
+      </div>`;
+    function previewInner() {
+      const src = draft._preview || pic(draft.img);
+      if (!src) return '<div class="imgbox__none">Henüz fotoğraf yok</div>';
+      const [x, y] = (draft.pos || '50% 50%').split(' ');
+      return `<img src="${esc(src)}" alt="" style="object-position:${esc(draft.pos || '50% 50%')}" />` +
+        (TYPES[tab].fields.some((f) => f.focus) ? `<span class="imgbox__dot" style="left:${esc(x)};top:${esc(y)}"></span>` : '');
+    }
+
+    function openEditor(row) {
+      editing = row;
+      draft = row ? structuredClone(row) : TYPES[tab].blank();
+      dirty = false; slugTouched = !!row;
+      $('[data-edit-title]').textContent = row ? TYPES[tab].title(row) : `Yeni · ${TYPES[tab].label}`;
+      $('[data-fields]').innerHTML = TYPES[tab].fields.map((f) =>
+        f.row ? `<div class="row2">${f.row.map(fieldHTML).join('')}</div>` : fieldHTML(f)).join('');
+      $('[data-form-err]').textContent = '';
+      show('edit');
+    }
+
+    const form = $('[data-form]');
+    const fld = (k) => form.elements.namedItem(k);
+    form.addEventListener('input', (e) => {
+      dirty = true;
+      if (e.target.name === 'id') slugTouched = true;
+      if (e.target.name === 'name' && tab === 'recipes' && !slugTouched) fld('id').value = slugify(e.target.value);
+    });
+    form.addEventListener('click', (e) => {
+      if (e.target.closest('[data-add-group]')) {
+        $('[data-groups]').insertAdjacentHTML('beforeend', groupHTML({ t: '', items: [] }));
+        $('[data-groups] .grp:last-child input').focus(); dirty = true;
+      }
+      const dg = e.target.closest('[data-del-group]');
+      if (dg && confirm('Bu malzeme grubu silinsin mi?')) { dg.closest('.grp').remove(); dirty = true; }
+      const pv = e.target.closest('[data-pv].is-focus');
+      if (pv && pv.querySelector('img')) {
+        const b = pv.getBoundingClientRect();
+        const x = Math.round(((e.clientX - b.left) / b.width) * 100), y = Math.round(((e.clientY - b.top) / b.height) * 100);
+        draft.pos = `${Math.min(100, Math.max(0, x))}% ${Math.min(100, Math.max(0, y))}%`;
+        pv.innerHTML = previewInner(); dirty = true;
+      }
+    });
+    form.addEventListener('change', async (e) => {
+      if (!e.target.matches('[data-file]')) return;
+      const file = e.target.files[0]; if (!file) return;
+      const st = $('[data-img-status]');
+      st.textContent = 'Fotoğraf hazırlanıyor…';
+      try {
+        const out = await prepImage(file);
+        draft._blob = out.blob; draft._preview = out.preview; dirty = true;
+        $('[data-pv]').innerHTML = previewInner();
+        st.textContent = `Hazır: ${out.w}×${out.h} px. Kaydettiğinizde yüklenecek.`;
+      } catch (err) {
+        st.textContent = ''; e.target.value = '';
+        toast(err.message, true);
+      }
+    });
+
+    async function prepImage(file) {
+      const url = URL.createObjectURL(file);
+      const im = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error('Bu dosya açılamadı. JPG veya PNG formatında bir fotoğraf seçin.'));
+        i.src = url;
+      });
+      const w = im.naturalWidth, h = im.naturalHeight, long = Math.max(w, h);
+      if (long < IMG_MIN) { URL.revokeObjectURL(url); throw new Error(`Bu fotoğraf çok küçük (${w}×${h}). En az ${IMG_MIN} piksellik, net bir fotoğraf seçin.`); }
+      const s = Math.min(1, IMG_MAX / long);
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * s); c.height = Math.round(h * s);
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, 0, 0, c.width, c.height);
+      const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
+      if (!blob) throw new Error('Fotoğraf işlenemedi. Başka bir fotoğraf deneyin.');
+      return { blob, preview: url, w: c.width, h: c.height };
+    }
+
+    function collect() {
+      const out = {}, missing = [];
+      for (const f of flatFields(tab)) {
+        let v;
+        if (f.t === 'check') v = fld(f.k).checked;
+        else if (f.t === 'image') v = draft.img || null;
+        else if (f.t === 'groups') v = $$('.grp', form).map((g) => ({
+          t: $('[data-g-title]', g).value.trim(),
+          items: $('[data-g-items]', g).value.split('\n').map((s) => s.trim()).filter(Boolean),
+        })).filter((g) => g.t || g.items.length).map((g) => ({ ...g, t: g.t || 'Malzemeler' }));
+        else if (f.t === 'lines') v = fld(f.k).value.split('\n').map((s) => s.trim()).filter(Boolean);
+        else if (f.t === 'ig') v = igCode(fld(f.k).value) || null;
+        else v = fld(f.k).value.trim();
+        if (f.req && (f.t === 'image' ? !(v || draft._blob) : !v)) missing.push(f.l);
+        out[f.k] = v;
+      }
+      if (TYPES[tab].fields.some((f) => f.focus)) out.pos = draft.pos || '50% 50%';
+      if (tab === 'recipes') {
+        out.id = editing ? editing.id : (out.id || slugify(out.name));
+        if (!/^[a-z0-9-]+$/.test(out.id)) missing.push('Bağlantı kodu (sadece küçük harf, rakam ve tire)');
+      } else delete out.id;
+      return { out, missing };
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('[data-form-err]'), btn = $('[data-save]');
+      const { out, missing } = collect();
+      if (missing.length) { errEl.textContent = 'Lütfen doldurun: ' + missing.join(', '); return; }
+      errEl.textContent = ''; btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+      const T = TYPES[tab], oldImg = editing?.img;
+      let uploaded = null;
+      try {
+        if (draft._blob) {
+          const path = `${tab}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+          const { error } = await sb.storage.from(cfg.bucket).upload(path, draft._blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+          if (error) throw error;
+          uploaded = path;
+          out.img = sb.storage.from(cfg.bucket).getPublicUrl(path).data.publicUrl;
+        }
+        if (editing) {
+          const { error } = await sb.from(tab).update(out).eq(T.key, editing[T.key]);
+          if (error) throw error;
+        } else {
+          out.sort = rows.reduce((m, r) => Math.max(m, r.sort || 0), 0) + 10;
+          const { error } = await sb.from(tab).insert(out);
+          if (error) throw error;
+        }
+        if (uploaded && oldImg && storagePath(oldImg)) await sb.storage.from(cfg.bucket).remove([storagePath(oldImg)]);
+        dirty = false;
+        toast('Kaydedildi. Sitede hemen görünür.');
+        show('list'); loadRows();
+      } catch (err) {
+        if (uploaded) await sb.storage.from(cfg.bucket).remove([uploaded]);
+        errEl.textContent = friendly(err);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kaydet';
+      }
+    });
+
+    $$('[data-back]').forEach((b) => b.addEventListener('click', () => {
+      if (dirty && !confirm('Kaydedilmemiş değişiklikler var. Çıkmak istediğinize emin misiniz?')) return;
+      dirty = false; show('list');
+    }));
+    addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

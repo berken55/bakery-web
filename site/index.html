@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rustik Bakery — Elif Sena Kılıç · Ankara</title>
+  <meta name="description" content="Rustik Bakery: Elif Sena Kılıç'ın Ankara'daki pasta atölyesi. El emeği tatlılar, pratik ve sağlıklı tarifler." />
+  <meta name="theme-color" content="#F3EADB" />
+  <script>/* Supabase şifre sıfırlama / giriş linkleri ana sayfaya düşerse yönetim paneline aktar */
+    if (/(^#|&)(type=recovery|access_token=|error_code=)/.test(location.hash)) location.replace('admin.html' + location.hash);</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300..700;1,300..700&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=12" />
+</head>
+<body>
+  <!-- Reusable SVG symbols -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="sprig" viewBox="0 0 120 60">
+        <path d="M4 52 C 30 44, 60 34, 116 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <g fill="currentColor">
+          <ellipse cx="26" cy="40" rx="9" ry="3.6" transform="rotate(-50 26 40)"/>
+          <ellipse cx="30" cy="51" rx="9" ry="3.6" transform="rotate(10 30 51)"/>
+          <ellipse cx="50" cy="31" rx="10" ry="3.8" transform="rotate(-55 50 31)"/>
+          <ellipse cx="56" cy="43" rx="10" ry="3.8" transform="rotate(5 56 43)"/>
+          <ellipse cx="74" cy="22" rx="10" ry="3.8" transform="rotate(-60 74 22)"/>
+          <ellipse cx="82" cy="32" rx="10" ry="3.8" transform="rotate(0 82 32)"/>
+          <ellipse cx="98" cy="13" rx="9" ry="3.4" transform="rotate(-60 98 13)"/>
+          <ellipse cx="104" cy="21" rx="9" ry="3.4" transform="rotate(-5 104 21)"/>
+        </g>
+      </symbol>
+      <symbol id="wheat" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M12 22V6"/>
+          <path d="M12 10c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4zM12 10c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4z"/>
+          <path d="M12 14c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4zM12 14c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4z"/>
+          <path d="M12 18c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4zM12 18c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4z"/>
+          <path d="M12 6c0-2 .8-3.2 0-4.5-.8 1.3 0 2.5 0 4.5z"/>
+        </g>
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ico-insta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></g></symbol>
+      <symbol id="ico-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></g></symbol>
+      <symbol id="ico-oven" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 8h17"/><rect x="7" y="11" width="10" height="6.5" rx="1"/><path d="M7 5.8h.01M10 5.8h.01"/></g></symbol>
+      <symbol id="ico-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></symbol>
+      <symbol id="ico-medal" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="19" r="11"/><circle cx="24" cy="19" r="6.5"/><path d="M17 28l-4 14 6-3 3 5 2-11M31 28l4 14-6-3-3 5-2-11"/></g></symbol>
+      <symbol id="ico-hat" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30c-5 0-8-3.5-8-7.5S9.5 15 14 15.5C15.5 10.5 19.5 8 24 8s8.5 2.5 10 7.5c4.5-.5 8 3 8 7s-3 7.5-8 7.5"/><path d="M14 30v9h20v-9M14 34h20"/></g></symbol>
+      <symbol id="ico-leaf" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40C10 22 20 10 40 8c0 20-10 30-28 30"/><path d="M10 40 30 18M18 30h8M22 25v-7"/></g></symbol>
+      <symbol id="ico-group" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="24" cy="15" r="5.5"/><circle cx="12" cy="19" r="4.5"/><circle cx="36" cy="19" r="4.5"/><path d="M14 38c1-7 5-10.5 10-10.5S33 31 34 38"/><path d="M4 36c.6-5 3.4-8 8-8 1.8 0 3.3.4 4.5 1.2M44 36c-.6-5-3.4-8-8-8-1.8 0-3.3.4-4.5 1.2"/></g></symbol>
+      <symbol id="ico-book" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12c-5-3-11-3-18-2v26c7-1 13-1 18 2 5-3 11-3 18-2V10c-7-1-13-1-18 2zM24 12v26"/><path d="M11 18c2.5-.4 5-.3 8 .5M11 24c2.5-.4 5-.3 8 .5M29 18.5c3-.8 5.5-.9 8-.5"/></g></symbol>
+      <symbol id="ico-cake" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40h32M10 40V26h28v14"/><path d="M10 31c3 2 5 2 7 0s5-2 7 0 5 2 7 0 5-2 7 0"/><path d="M14 26v-5h20v5M24 21v-6"/><path d="M24 15c-1.5-1.5-1.5-3.5 0-6 1.5 2.5 1.5 4.5 0 6z"/></g></symbol>
+      <symbol id="branch" viewBox="0 0 180 330"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 318C40 230 70 150 150 20"/><path transform="translate(34.5 286.6) rotate(-25) scale(1.09)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(38.6 265.7) rotate(-132) scale(1.05)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(45.2 239.4) rotate(-19)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(51.7 218.0) rotate(-127) scale(0.96)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(61.5 190.4) rotate(-14) scale(0.91)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(70.9 167.5) rotate(-122) scale(0.87)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(84.6 137.5) rotate(-9) scale(0.82)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(97.2 112.3) rotate(-117) scale(0.78)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(115.3 78.8) rotate(-6) scale(0.73)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(131.7 50.3) rotate(-114) scale(0.69)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/><path transform="translate(150 20) rotate(-50) scale(.6)" d="M0 0 C6 -7 20 -9 30 -2 C22 5 8 6 0 0 Z M2 0 L24 -2"/></g></symbol>
+      <symbol id="ico-pin" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-28 24 24)"><rect x="12" y="19" width="24" height="10" rx="3"/><path d="M3 24h9M36 24h9M18 21.5v5M24 21.5v5M30 21.5v5"/></g></symbol>
+      <symbol id="ico-whisk" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M31 17 43 5"/><path d="M31 17c-7-3-17 4-21 14-3 7 1 11 6 9 10-4 17-15 15-23z"/><path d="M31 17c-5 2-11 9-14 16M31 17c-1 6-6 14-12 19"/></g></symbol>
+      <symbol id="ico-gift" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="18" width="34" height="8" rx="1"/><path d="M10 26v15h28V26M24 18v23"/><path d="M24 18c-3-6-11-9-12-4s8 4 12 4zM24 18c3-6 11-9 12-4s-8 4-12 4z"/></g></symbol>
+      <symbol id="ico-cal" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="31" rx="3"/><path d="M7 19h34M16 6v8M32 6v8M15 26h4M22 26h4M29 26h4M15 33h4M22 33h4"/></g></symbol>
+    </defs>
+  </svg>
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="loader__sprig"><use href="#sprig"/></svg>
+      <p class="loader__script">Rustik Bakery</p>
+      <p class="loader__count"><span>0</span>%</p>
+    </div>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+  <!-- Header -->
+  <header class="nav" data-nav>
+    <a href="#top" class="logo" aria-label="Rustik Bakery ana sayfa">
+      <svg class="logo__sprig"><use href="#branch"/></svg>
+      <span class="logo__word">Rustik<em>Bakery</em></span>
+    </a>
+    <nav class="nav__links" aria-label="Ana menü">
+      <a href="#anasayfa">Ana Sayfa</a>
+      <a href="#atolyeler" class="nav__hl">Atölyeler</a>
+      <a href="#kutu">Ürünler</a>
+      <a href="#tarifler">Pastacıdan Notlar</a>
+      <a href="#hikaye">Hakkımızda</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="icon-btn" href="https://www.instagram.com/rustik.bakery/" target="_blank" rel="noopener" aria-label="Instagram'da Rustik Bakery"><svg><use href="#ico-insta"/></svg></a>
+      <a class="icon-btn" href="mailto:rustik.bakerry@gmail.com" aria-label="E-posta gönder"><svg><use href="#ico-mail"/></svg></a>
+      <a class="btn btn--olive btn--sm nav__cta" href="#atolyeler">Atölyeye Katıl</a>
+      <button class="burger" aria-label="Menüyü aç" aria-expanded="false" data-burger><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" data-mobile-menu>
+    <nav>
+      <a href="#anasayfa">Ana Sayfa</a>
+      <a href="#atolyeler">Atölyeler</a>
+      <a href="#kutu">Ürünler</a>
+      <a href="#tarifler">Pastacıdan Notlar</a>
+      <a href="#hikaye">Hakkımızda</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+    <p class="script">El emeğiyle, sevgiyle…</p>
+  </div>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero2" id="anasayfa" aria-label="Rustik Bakery">
+      <div class="hero2__media" data-hero-slides>
+        <img class="is-active" src="assets/img/home/hero-cookies.jpg" alt="Soğutma telinde antep fıstıklı, içi akışkan cookie'ler" />
+        <img src="assets/img/home/gift-box.jpg" alt="Zeytin yeşili kurdeleli Rustik Bakery antep fıstıklı cookie kutusu" style="object-position: 92% 50%" />
+      </div>
+      <svg class="hero2__branch hero2__branch--a" aria-hidden="true"><use href="#branch"/></svg>
+      <svg class="hero2__branch hero2__branch--b" aria-hidden="true"><use href="#branch"/></svg>
+
+      <div class="hero2__content">
+        <p class="eyebrow"><span>El yapımı</span><i></i><span>Mevsimsel</span><i></i><span>Butik</span></p>
+        <h1 class="hero__title" aria-label="Rustik Bakery">
+          <span class="line"><span class="split">Rustik</span></span>
+          <span class="line line--indent"><span class="split">Bakery</span></span>
+        </h1>
+        <p class="hero__script script">El emeğiyle, sevgiyle…</p>
+        <svg class="hero__flourish" viewBox="0 0 300 30" aria-hidden="true"><path d="M4 22 C 70 4, 150 4, 296 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <p class="hero2__lead">Mevsimin en iyi malzemeleriyle hazırlanan butik tatlılar, özel atölyeler ve pastacılığa dair ilham veren notlar…</p>
+        <div class="btn-row">
+          <a href="#atolyeler" class="btn btn--olive magnetic">Atölyelere Katıl <svg><use href="#arrow"/></svg></a>
+          <a href="#kutu" class="btn btn--ghost magnetic">Ürünleri Keşfet</a>
+        </div>
+      </div>
+
+      <div class="hero2__dots" aria-label="Görseller">
+        <button class="is-active" aria-label="Görsel 1" aria-pressed="true"></button>
+        <button aria-label="Görsel 2" aria-pressed="false"></button>
+      </div>
+    </section>
+
+    <!-- Three doors -->
+    <section class="doors doors--hero" aria-label="Öne çıkanlar">
+      <a href="#atolyeler" class="door" data-cursor="Atölyeler">
+        <div class="door__img"><img src="assets/img/home/card-atolye.jpg" alt="Ahşap sandalyede asılı önlük ve hamur kâsesiyle atölye mutfağı" /></div>
+        <div class="door__body">
+          <h3>Pastacılık Atölyeleri</h3>
+          <p>Uygulamalı, sınırlı kontenjanlı özel eğitimler.</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+      <a href="#kutu" class="door" data-cursor="Ürünler">
+        <div class="door__img"><img src="assets/img/home/card-urun.jpg" alt="Kurdeleyle bağlanmış antep fıstıklı cookie destesi" /></div>
+        <div class="door__body">
+          <h3>Butik Ürünler</h3>
+          <p>Mevsime özel, sınırlı sayıda el yapımı lezzetler.</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+      <a href="#tarifler" class="door" data-cursor="Notlar">
+        <div class="door__img"><img src="assets/img/home/card-notlar.jpg" alt="Açık tarif defteri ve bir fincan kahve" /></div>
+        <div class="door__body">
+          <h3>Pastacıdan Notlar</h3>
+          <p>Tarifler, ipuçları ve mutfak hikâyeleri…</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Value strip -->
+    <div class="strip">
+      <svg class="strip__branch strip__branch--l" aria-hidden="true"><use href="#branch"/></svg>
+      <div class="strip__item"><svg><use href="#ico-pin"/></svg><span>Butik Üretim</span></div>
+      <div class="strip__item"><svg><use href="#ico-leaf"/></svg><span>Doğal Malzemeler</span></div>
+      <a class="strip__item" href="#atolyeler"><svg><use href="#ico-whisk"/></svg><span>Uygulamalı Eğitim</span></a>
+      <a class="strip__item" href="#kutu"><svg><use href="#ico-gift"/></svg><span>Özel Sipariş</span></a>
+      <svg class="strip__branch strip__branch--r" aria-hidden="true"><use href="#branch"/></svg>
+    </div>
+
+    <!-- Gift box -->
+    <section class="giftbox" id="kutu">
+      <figure class="giftbox__img">
+        <img src="assets/img/home/gift-box.jpg" alt="Biri kurdeleyle kapalı, biri açık iki Rustik Bakery kutusu; açık kutuda dört antep fıstıklı cookie" />
+      </figure>
+      <div class="giftbox__body">
+        <p class="kicker">Butik Ürünler</p>
+        <h2 class="h2">Antep fıstıklı <em>cookie kutusu</em></h2>
+        <p class="script giftbox__script">Hediyelik, el yapımı…</p>
+        <p class="giftbox__lead">Antep fıstığı ve çikolata parçacıklı el yapımı cookie'ler, zeytin yeşili kurdeleli Rustik Bakery kutusunda. Sevdiklerinize hediye etmek ya da kendinize ayırmak için.</p>
+        <ul class="giftbox__list">
+          <li><svg><use href="#wheat"/></svg> Kutuda 4 el yapımı cookie</li>
+          <li><svg><use href="#wheat"/></svg> Mevsime özel, sınırlı sayıda</li>
+          <li><svg><use href="#wheat"/></svg> Özel gün ve hediye siparişleri</li>
+        </ul>
+        <div class="btn-row">
+          <a href="https://ig.me/m/rustik.bakery" target="_blank" rel="noopener" class="btn btn--olive magnetic">Sipariş İçin Yazın <svg><use href="#arrow"/></svg></a>
+          <a href="#lezzetler" class="btn btn--ghost magnetic">Tüm Lezzetler</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workshops -->
+    <section class="atelier" id="atolyeler">
+      <svg class="atelier__branch" aria-hidden="true"><use href="#branch"/></svg>
+      <div class="atelier__body">
+        <p class="kicker">Pastacılık Atölyeleri</p>
+        <h2 class="h2">Mutfakta <em>buluşalım</em></h2>
+        <p class="atelier__lead">Birlikte öğrenelim, pişirelim, paylaşalım… Rustik Bakery atölyelerinde pastacılığı, profesyonel eğitim almış bir şefin eşliğinde yaparak öğrenin.</p>
+        <ul class="atelier__facts">
+          <li><svg><use href="#ico-group"/></svg><b>Küçük Grup</b><span>Sınırlı kontenjan, birebir ilgi</span></li>
+          <li><svg><use href="#ico-medal"/></svg><b>Profesyonel Eğitim</b><span>Turkish Culinary Academy formasyonu</span></li>
+          <li><svg><use href="#ico-whisk"/></svg><b>Uygulamalı Üretim</b><span>Anlatarak değil, yaparak öğrenme</span></li>
+          <li><svg><use href="#ico-leaf"/></svg><b>Seçkin Malzemeler</b><span>Mevsimin en iyi malzemeleri</span></li>
+        </ul>
+        <div class="atelier__cta">
+          <a href="https://ig.me/m/rustik.bakery" target="_blank" rel="noopener" class="btn btn--cream magnetic"><svg><use href="#ico-cal"/></svg> Atölye Takvimini Sor</a>
+          <a href="mailto:rustik.bakerry@gmail.com" class="link">E-posta ile yazın <svg><use href="#arrow"/></svg></a>
+        </div>
+        <p class="atelier__note">Ankara'daki atölyemizde · Güncel tarihler ve kayıt için bize yazın.</p>
+      </div>
+      <figure class="atelier__img">
+        <img src="assets/img/home/atolye-takvim.jpg" alt="Çiçekli masa ve “Rustik Bakery Atölye Takvimi” yazılı kara tahta" />
+        <figcaption class="atelier__badge"><span class="script">Atölye</span><small>Ankara</small></figcaption>
+      </figure>
+    </section>
+
+    <!-- Story -->
+    <section class="story" id="hikaye">
+      <figure class="story__portrait">
+        <img src="assets/img/ig/hd/parisbrest.jpg" alt="Antep fıstıklı Paris Brest" style="object-position: 50% 62%" />
+        <figcaption class="story__cap">Paris Brest · Tarif arşivinden</figcaption>
+      </figure>
+      <div class="story__body">
+        <p class="kicker">Hakkımızda</p>
+        <h2 class="story__title">Geleneğin tadı, <em>ustalığın özeni.</em></h2>
+        <p class="story__lead">Rustik Bakery, Turkish Culinary Academy'de pastacılık eğitimi almış Elif Sena Kılıç'ın Ankara'daki pasta atölyesi. Osmanlı saray mutfağından yöresel şerbetli tatlılara, Avrupa pastanelerinin klasiklerinden şekersiz ve pratik tariflere kadar her ürün aynı özenle, el emeğiyle hazırlanıyor.</p>
+
+        <ol class="timeline timeline--pillars">
+          <li><span class="timeline__date">01</span><div><b>Profesyonel eğitim</b><p>Turkish Culinary Academy'de alınan pastacılık eğitimi; ölçülü, teknik ve tutarlı reçeteler.</p></div></li>
+          <li><span class="timeline__date">02</span><div><b>Geniş repertuvar</b><p>Baklava, nevzine ve süt helvasından cannoli, Paris Brest ve panettone'ye uzanan bir tarif yelpazesi.</p></div></li>
+          <li><span class="timeline__date">03</span><div><b>Açık tarif defteri</b><p>Tarifler; malzemeleri, fırın derecesi ve püf noktalarıyla Instagram'da herkesle paylaşılıyor.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Three doors -->
+    <section class="doors">
+      <a href="#tarifler" class="door" data-cursor="Tarifler">
+        <div class="door__img"><img src="assets/img/ig/hd/banana-bread.jpg" alt="Elle bölünen banana bread dilimi" style="object-position: 50% 45%" /></div>
+        <div class="door__body">
+          <span class="door__num">01</span>
+          <h3>Tarif Defteri</h3>
+          <p>Malzemeleri, fırın derecesi ve süresiyle şefin tarifleri.</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+      <a href="#lezzetler" class="door" data-cursor="Lezzetler">
+        <div class="door__img"><img src="assets/img/ig/hd/baklava.jpg" alt="Tepside 45 kat antep fıstıklı baklava" style="object-position: 50% 55%" /></div>
+        <div class="door__body">
+          <span class="door__num">02</span>
+          <h3>Atölyeden Lezzetler</h3>
+          <p>Brownie'den baklavaya, el emeğiyle hazırlananlar.</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+      <a href="#instagram" class="door" data-cursor="Instagram">
+        <div class="door__img"><img src="assets/img/ig/hd/dereotlu-pogaca.jpg" alt="Çay eşliğinde dereotlu poğaçalar" style="object-position: 50% 45%" /></div>
+        <div class="door__body">
+          <span class="door__num">03</span>
+          <h3>Mutfaktan Notlar</h3>
+          <p>Videolu tarifler, mekân önerileri ve atölyeden kareler.</p>
+          <span class="circle-arrow"><svg><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Products / showcase -->
+    <section class="products" id="lezzetler">
+      <header class="section-head">
+        <div>
+          <p class="kicker">Atölyeden</p>
+          <h2 class="h2">El emeği <em>lezzetler</em></h2>
+        </div>
+        <p class="section-head__aside">Şefin mutfağından çıkan tatlılar ve hamur işleri. Sorularınız için Instagram'dan mesaj atabilirsiniz.</p>
+      </header>
+
+      <div class="filters" role="tablist" aria-label="Kategori filtresi">
+        <button class="filter is-active" data-filter="all" role="tab" aria-selected="true"><span class="filter__all"><svg><use href="#wheat"/></svg></span><b>Tümü</b></button>
+        <button class="filter" data-filter="kek" role="tab" aria-selected="false"><img src="assets/img/ig/hd/brownie.jpg" alt="" style="object-position:50% 60%" /><b>Kek &amp; Brownie</b></button>
+        <button class="filter" data-filter="serbetli" role="tab" aria-selected="false"><img src="assets/img/ig/hd/baklava.jpg" alt="" style="object-position:50% 55%" /><b>Şerbetli &amp; Geleneksel</b></button>
+        <button class="filter" data-filter="hamur" role="tab" aria-selected="false"><img src="assets/img/ig/hd/kandil-simidi.jpg" alt="" style="object-position:40% 62%" /><b>Hamur İşi</b></button>
+        <button class="filter" data-filter="saglikli" role="tab" aria-selected="false"><img src="assets/img/ig/hd/muzlu-kek.jpg" alt="" style="object-position:50% 62%" /><b>Sağlıklı</b></button>
+      </div>
+
+      <div class="product-grid" data-product-grid></div>
+    </section>
+
+    <!-- Recipe book -->
+    <section class="recipes" id="tarifler">
+      <header class="section-head">
+        <div>
+          <p class="kicker">Tarif defteri</p>
+          <h2 class="h2">Şefin <em>tarifleri</em></h2>
+        </div>
+        <p class="section-head__aside">Instagram'da paylaşılan tarifler, tek sayfada. Malzemeleri hazırladıkça işaretleyin.</p>
+      </header>
+      <div class="recipes__layout">
+        <div class="recipe-tabs" role="tablist" aria-label="Tarifler" data-recipe-tabs></div>
+        <article class="recipe" data-recipe aria-live="polite"></article>
+      </div>
+    </section>
+
+
+    <!-- Archive: horizontal gallery -->
+    <section class="archive" id="arsiv" aria-label="Tarif arşivi">
+      <div class="archive__pin">
+        <header class="archive__head">
+          <p class="kicker">Tarif arşivi</p>
+          <h2 class="h2">Sicilya'dan <em>Hatay'a</em></h2>
+          <p class="archive__aside">Dünya pastanelerinin klasikleri ve Anadolu'nun, Balkanlar'ın tatlıları. Her kart, tarifin tamamının paylaşıldığı Instagram gönderisine açılır.</p>
+          <div class="archive__filters" role="group" aria-label="Arşiv filtresi">
+            <button class="chip is-active" data-arch="all">Tümü</button>
+            <button class="chip" data-arch="dunya">Dünya pastaneleri</button>
+            <button class="chip" data-arch="anadolu">Anadolu &amp; Balkanlar</button>
+          </div>
+          <p class="archive__count"><span data-arch-count>00</span> tarif</p>
+        </header>
+        <div class="archive__viewport"><div class="archive__rail" data-archive></div></div>
+      </div>
+    </section>
+
+    <!-- Seasons: special days -->
+    <section class="seasons">
+      <header class="section-head section-head--center">
+        <p class="kicker">Özel günlerin sofrası</p>
+        <h2 class="h2">Her bayramın <em>bir tatlısı</em> var</h2>
+      </header>
+      <div class="stack">
+        <article class="stack__card" style="--bg: var(--paper-2)">
+          <div class="stack__text">
+            <span class="stack__season">Ramazan</span>
+            <h3>Kayseri Nevzinesi</h3>
+            <p>İftar için pratik bir şerbetli tatlı: tahin, ceviz ve üzüm pekmezli şerbet. Kaymak ve cevizle servis edilir.</p>
+            <a href="#tarifler" class="link" data-open-recipe="nevzine">Tarifi aç <svg><use href="#arrow"/></svg></a>
+          </div>
+          <img src="assets/img/ig/hd/nevzine.jpg" alt="Yeşil porselen tabakta kaymaklı nevzine" style="object-position: 50% 80%" />
+        </article>
+        <article class="stack__card stack__card--olive">
+          <div class="stack__text">
+            <span class="stack__season">Bayram</span>
+            <h3>45 Kat Baklava</h3>
+            <p>“Baklavasız bayram düşünülemez.” Antep fıstıklı, ev usulü açılan 45 kat; en az 6 saat dinlendirilir.</p>
+            <a href="#tarifler" class="link" data-open-recipe="baklava">Tarifi aç <svg><use href="#arrow"/></svg></a>
+          </div>
+          <img src="assets/img/ig/hd/baklava.jpg" alt="Tepside dilimlenmiş baklava" style="object-position: 50% 68%" />
+        </article>
+        <article class="stack__card stack__card--berry">
+          <div class="stack__text">
+            <span class="stack__season">Aşure Günü</span>
+            <h3>Bereket Aşuresi</h3>
+            <p>Bolluk, bereket ve paylaşmanın simgesi; ilk kez deneyecekler için bile kolay, gül suyu kokulu bir aşure.</p>
+            <a href="https://www.instagram.com/rustik.bakery/reel/DLpgt9Bi3oy/" target="_blank" rel="noopener" class="link">Videoyu izle <svg><use href="#arrow"/></svg></a>
+          </div>
+          <img src="assets/img/ig/hd/asure.jpg" alt="Nar taneli aşure kasesi" style="object-position: 50% 66%" />
+        </article>
+        <article class="stack__card" style="--bg: var(--cream)">
+          <div class="stack__text">
+            <span class="stack__season">Kandil</span>
+            <h3>Kandil Simidi</h3>
+            <p>Osmanlı'dan bugüne birlik ve beraberliğin simgesi. Mahlep kokulu, kıyır kıyır, susamlı ya da çörek otlu.</p>
+            <a href="#tarifler" class="link" data-open-recipe="kandil">Tarifi aç <svg><use href="#arrow"/></svg></a>
+          </div>
+          <img src="assets/img/ig/hd/kandil-simidi.jpg" alt="Kandil simitleri" style="object-position: 55% 74%" />
+        </article>
+      </div>
+    </section>
+
+    <!-- Instagram feed -->
+    <section class="insta" id="instagram">
+      <header class="section-head">
+        <div>
+          <p class="kicker" lang="en">@rustik.bakery</p>
+          <h2 class="h2">Mutfaktan <em>kareler</em></h2>
+        </div>
+        <a href="https://www.instagram.com/rustik.bakery/" target="_blank" rel="noopener" class="link">Instagram'da takip et <svg><use href="#arrow"/></svg></a>
+      </header>
+      <div class="insta__profile">
+        <span class="insta__logo" aria-hidden="true"><svg><use href="#wheat"/></svg></span>
+        <div>
+          <b>Rustik Bakery</b>
+          <span>Elif Sena Kılıç · Turkish Culinary Academy</span>
+        </div>
+        <ul class="insta__highlights">
+          <li>Pratik Tarifler</li><li>Sağlıklı Tarif</li><li>Atölyem</li>
+        </ul>
+      </div>
+      <div class="insta__grid" data-insta-grid></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="iletisim">
+    <div class="gingham" aria-hidden="true"></div>
+    <div class="footer__top">
+      <div class="footer__house">
+        <p class="kicker">Pasta atölyesi · Ankara</p>
+        <p class="footer__big">Rustİk <span>Bakery</span></p>
+        <p class="script footer__script">El emeğiyle, sevgiyle…</p>
+      </div>
+      <div class="contact-card">
+        <p class="contact-card__lead">Sorularınız, iş birlikleri ve atölye haberleri için bize yazın.</p>
+        <a class="contact-row" href="https://ig.me/m/rustik.bakery" target="_blank" rel="noopener"><svg><use href="#ico-insta"/></svg><span><small>Instagram DM</small>@rustik.bakery</span><svg class="contact-row__arrow"><use href="#arrow"/></svg></a>
+        <a class="contact-row" href="mailto:rustik.bakerry@gmail.com"><svg><use href="#ico-mail"/></svg><span><small>E-posta</small>rustik.bakerry@gmail.com</span><svg class="contact-row__arrow"><use href="#arrow"/></svg></a>
+        <button class="btn btn--ghost btn--light btn--sm" data-copy="rustik.bakerry@gmail.com">E-postayı kopyala</button>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Rustik Bakery · Elif Sena Kılıç</span>
+      <svg class="footer__sprig"><use href="#sprig"/></svg>
+      <span>Ankara'da, sevgiyle pişirildi.</span>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="assets/js/supabase-config.js?v=13"></script>
+  <script src="assets/js/main.js?v=13"></script>
+</body>
+</html>
