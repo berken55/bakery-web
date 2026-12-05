@@ -75,6 +75,9 @@
     .rowi__t { font-weight: 600; overflow-wrap: anywhere; }
     .rowi__s { font-size: 13px; color: var(--muted); }
     .rowi__acts { display: flex; gap: 6px; }
+    .datechip { width: 64px; height: 64px; border-radius: 8px; background: var(--olive); color: var(--cream); display: grid; place-content: center; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; }
+    .datechip b { display: block; font: 600 26px/1 var(--f-display); letter-spacing: 0; }
+    input[type=date], input[type=time] { width: 100%; padding: 9px 12px; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; outline: none; min-height: 44px; }
     .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
     .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r); }
 
@@ -104,7 +107,8 @@
       h1 { font-size: 28px; }
       .list-head { flex-direction: column; }
       .rowi { grid-template-columns: auto 52px 1fr; }
-      .rowi img { width: 52px; height: 52px; }
+      .rowi img, .rowi .datechip { width: 52px; height: 52px; }
+      .datechip b { font-size: 22px; }
       .rowi__acts { grid-column: 2 / -1; }
       .imgbox { grid-template-columns: 1fr; }
       .imgbox__pv { max-width: 240px; }
@@ -201,8 +205,36 @@
 
     const CATS = { kek: 'Kek & Brownie', serbetli: 'Şerbetli & Geleneksel', hamur: 'Hamur İşi', saglikli: 'Sağlıklı' };
     const GRPS = { dunya: 'Dünya pastaneleri', anadolu: 'Anadolu & Balkanlar' };
+    const WS_STATUS = { open: 'Kayıt açık', few: 'Son birkaç yer', full: 'Kontenjan doldu' };
+    const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const hm = (t) => (t ? String(t).slice(0, 5) : '');
+    const dayDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+    const fmtDay = (iso) => dayDate(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
 
     const TYPES = {
+      workshops: {
+        label: 'Atölyeler', key: 'id', noMove: true,
+        hint: 'Atölye takviminde görünür. Geçmiş tarihler sitede otomatik olarak gizlenir. “Katıl” düğmesi Instagram mesajına yönlendirir.',
+        title: (w) => w.title,
+        sub: (w) => [fmtDay(w.day), [hm(w.start_time), hm(w.end_time)].filter(Boolean).join('–'), WS_STATUS[w.status]].filter(Boolean).join(' · '),
+        badge: (w) => (w.day < todayISO() ? 'Geçmiş' : ''),
+        thumb: (w) => { const d = dayDate(w.day); return `<span class="datechip"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('tr-TR', { month: 'short' }))}</span>`; },
+        order: (a, b) => {
+          const t = todayISO(), pa = a.day < t, pb = b.day < t;
+          if (pa !== pb) return pa ? 1 : -1;
+          const k = (a.day + (a.start_time || '')).localeCompare(b.day + (b.start_time || ''));
+          return pa ? -k : k;
+        },
+        blank: () => ({ status: 'open', published: true }),
+        fields: [
+          { k: 'title', l: 'Atölye adı', req: true, ph: 'Ekşi Mayalı Ekmek Atölyesi' },
+          { row: [{ k: 'day', l: 'Tarih', t: 'date', req: true }, { k: 'status', l: 'Durum', t: 'select', opts: WS_STATUS, req: true }] },
+          { row: [{ k: 'start_time', l: 'Başlangıç saati', t: 'time' }, { k: 'end_time', l: 'Bitiş saati', t: 'time' }] },
+          { row: [{ k: 'capacity', l: 'Kontenjan', ph: '8 kişi' }, { k: 'price', l: 'Ücret', ph: '1.500 ₺' }] },
+          { k: 'description', l: 'Açıklama', t: 'textarea', hint: 'Ne yapılacağı, neler dahil olduğu. Kısa tutun, 1–3 cümle yeterli.' },
+          { k: 'published', l: 'Sitede göster', t: 'check' },
+        ],
+      },
       recipes: {
         label: 'Tarifler', key: 'id',
         hint: 'Ürün kartlarında, tarif defterinde ve Instagram ızgarasında görünür.',
@@ -350,7 +382,7 @@
     $$('[data-logout]').forEach((b) => b.addEventListener('click', () => sb.auth.signOut()));
 
     /* ---------------- Liste ---------------- */
-    let tab = 'recipes', rows = [];
+    let tab = 'workshops', rows = [];
 
     function renderTabs() {
       $('[data-tabs]').innerHTML = Object.entries(TYPES).map(([k, t]) =>
@@ -367,20 +399,21 @@
       $('[data-rows]').innerHTML = '<li class="empty">Yükleniyor…</li>';
       const { data, error } = await sb.from(tab).select('*').order('sort').order('created_at');
       if (error) { $('[data-rows]').innerHTML = `<li class="empty">${esc(friendly(error))}</li>`; return; }
-      rows = data; renderRows();
+      rows = TYPES[tab].order ? data.sort(TYPES[tab].order) : data;
+      renderRows();
     }
 
     function renderRows() {
       const T = TYPES[tab];
       $('[data-rows]').innerHTML = rows.length ? rows.map((r, i) => `
         <li class="rowi">
-          <div class="rowi__move">
+          <div class="rowi__move">${T.noMove ? '' : `
             <button class="icon" data-move="-1" data-i="${i}" aria-label="Yukarı taşı" ${i === 0 ? 'disabled' : ''}>▲</button>
-            <button class="icon" data-move="1" data-i="${i}" aria-label="Aşağı taşı" ${i === rows.length - 1 ? 'disabled' : ''}>▼</button>
+            <button class="icon" data-move="1" data-i="${i}" aria-label="Aşağı taşı" ${i === rows.length - 1 ? 'disabled' : ''}>▼</button>`}
           </div>
-          <img src="${esc(pic(r.img))}" alt="" loading="lazy" style="object-position:${esc(r.pos || '50% 50%')}" />
+          ${T.thumb ? T.thumb(r) : `<img src="${esc(pic(r.img))}" alt="" loading="lazy" style="object-position:${esc(r.pos || '50% 50%')}" />`}
           <div>
-            <div class="rowi__t">${esc(T.title(r))}${r.published ? '' : '<span class="badge">Gizli</span>'}</div>
+            <div class="rowi__t">${esc(T.title(r))}${r.published ? '' : '<span class="badge">Gizli</span>'}${T.badge?.(r) ? `<span class="badge">${esc(T.badge(r))}</span>` : ''}</div>
             <div class="rowi__s">${esc(T.sub(r))}</div>
           </div>
           <div class="rowi__acts">
@@ -438,6 +471,10 @@
             `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${hint}</label>`;
         case 'textarea':
           return `<label class="f">${label}<textarea name="${f.k}">${esc(v)}</textarea>${hint}</label>`;
+        case 'date':
+          return `<label class="f">${label}<input type="date" name="${f.k}" value="${esc(v)}" />${hint}</label>`;
+        case 'time':
+          return `<label class="f">${label}<input type="time" name="${f.k}" value="${esc(hm(v))}" step="300" />${hint}</label>`;
         case 'lines':
           return `<label class="f">${label}<textarea name="${f.k}" style="min-height:150px">${esc((v || []).join('\n'))}</textarea>${hint}</label>`;
         case 'check':
@@ -551,7 +588,7 @@
     }
 
     function collect() {
-      const out = {}, missing = [];
+      const out = {}, missing = [], problems = [];
       for (const f of flatFields(tab)) {
         let v;
         if (f.t === 'check') v = fld(f.k).checked;
@@ -562,6 +599,7 @@
         })).filter((g) => g.t || g.items.length).map((g) => ({ ...g, t: g.t || 'Malzemeler' }));
         else if (f.t === 'lines') v = fld(f.k).value.split('\n').map((s) => s.trim()).filter(Boolean);
         else if (f.t === 'ig') v = igCode(fld(f.k).value) || null;
+        else if (f.t === 'date' || f.t === 'time') v = fld(f.k).value || null;
         else v = fld(f.k).value.trim();
         if (f.req && (f.t === 'image' ? !(v || draft._blob) : !v)) missing.push(f.l);
         out[f.k] = v;
@@ -571,14 +609,21 @@
         out.id = editing ? editing.id : (out.id || slugify(out.name));
         if (!/^[a-z0-9-]+$/.test(out.id)) missing.push('Bağlantı kodu (sadece küçük harf, rakam ve tire)');
       } else delete out.id;
-      return { out, missing };
+      if (tab === 'workshops') {
+        if (out.start_time && out.end_time && out.end_time <= out.start_time) problems.push('Bitiş saati başlangıç saatinden sonra olmalı.');
+        if (!editing && out.day && out.day < todayISO()) problems.push('Geçmiş bir tarihe atölye eklenemez.');
+      }
+      return { out, missing, problems };
     }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = $('[data-form-err]'), btn = $('[data-save]');
-      const { out, missing } = collect();
-      if (missing.length) { errEl.textContent = 'Lütfen doldurun: ' + missing.join(', '); return; }
+      const { out, missing, problems } = collect();
+      if (missing.length || problems.length) {
+        errEl.textContent = [missing.length ? 'Lütfen doldurun: ' + missing.join(', ') + '.' : '', ...problems].filter(Boolean).join(' ');
+        return;
+      }
       errEl.textContent = ''; btn.disabled = true; btn.textContent = 'Kaydediliyor…';
       const T = TYPES[tab], oldImg = editing?.img;
       let uploaded = null;

@@ -140,18 +140,24 @@
     : Array.isArray(v) ? v.map(esc)
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, esc(x)])) : v;
   const pic = (p) => /^https?:\/\//.test(p) ? p : IMG + p;
+  const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayISO = () => isoOf(new Date());
 
   async function loadRemote() {
     const cfg = window.RUSTIK_SUPABASE;
     if (!cfg?.url || !cfg?.key) return null;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3000);
-    const get = (table) => fetch(`${cfg.url}/rest/v1/${table}?select=*&published=eq.true&order=sort.asc,created_at.asc`, {
+    const get = (table, q = 'order=sort.asc,created_at.asc') => fetch(`${cfg.url}/rest/v1/${table}?select=*&published=eq.true&${q}`, {
       headers: { apikey: cfg.key }, signal: ctrl.signal,
     }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${table}: ${r.status}`))));
+    // Atölyeler ayrı: tablo yoksa ya da hata verirse diğer içerik yine Supabase'den gelir
+    const ws = get('workshops', `day=gte.${todayISO()}&order=day.asc,start_time.asc.nullsfirst`).catch((e) => {
+      console.warn('Atölye takvimi alınamadı.', e); return null;
+    });
     try {
-      const [recipes, archive, posts] = await Promise.all(['recipes', 'archive', 'posts'].map(get));
-      return esc({ recipes, archive, posts });
+      const [recipes, archive, posts] = await Promise.all(['recipes', 'archive', 'posts'].map((t) => get(t)));
+      return esc({ recipes, archive, posts, workshops: await ws });
     } catch (e) {
       console.warn('Supabase içeriği alınamadı, yerel veri kullanılıyor.', e);
       return null;
@@ -168,6 +174,7 @@
   const ARCHIVE = remote
     ? remote.archive.map((a) => ({ img: a.img, name: a.name, origin: a.origin, g: a.grp, id: a.post_id, line: a.line }))
     : ARCHIVE_LOCAL.map((a) => ({ ...a, img: `hd/${a.img}.jpg` }));
+  const WORKSHOPS = remote?.workshops || [];
 
   // View Transition with a fallback: if rendering is paused, update anyway
   function withVT(fn) {
@@ -315,6 +322,102 @@
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   })));
 
+  /* ---------------- Atölye takvimi ---------------- */
+  const WS_STATUS = { open: 'Kayıt açık', few: 'Son birkaç yer', full: 'Kontenjan doldu' };
+  const WD = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+  const wcalMonth = $('[data-wcal-month]'), wcalList = $('[data-wcal-list]');
+  const dayOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+  const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
+  const hm = (t) => (t ? String(t).slice(0, 5) : '');
+  const byDay = WORKSHOPS.reduce((m, w) => ((m[w.day] ||= []).push(w), m), {});
+  const minM = monthStart(new Date());
+  const maxM = WORKSHOPS.length ? monthStart(dayOf(WORKSHOPS[WORKSHOPS.length - 1].day)) : minM;
+  let viewM = WORKSHOPS.length ? monthStart(dayOf(WORKSHOPS[0].day)) : minM;
+  let selDay = null;
+
+  const wcardHTML = (w) => {
+    const d = dayOf(w.day), full = w.status === 'full';
+    const time = [hm(w.start_time), hm(w.end_time)].filter(Boolean).join('–');
+    return `
+      <article class="wcard${w.day === selDay ? ' is-sel' : ''}" data-wcard="${w.day}">
+        <div class="wcard__date"><b>${d.getDate()}</b><span>${d.toLocaleDateString('tr-TR', { month: 'short' })}</span><small>${d.toLocaleDateString('tr-TR', { weekday: 'long' })}</small></div>
+        <div class="wcard__body">
+          <span class="wcard__status wcard__status--${w.status}">${WS_STATUS[w.status] || ''}</span>
+          <h4>${w.title}</h4>
+          <p class="wcard__meta">${time ? `<span><svg><use href="#ico-clock"/></svg>${time}</span>` : ''}${w.capacity ? `<span><svg><use href="#ico-group"/></svg>${w.capacity}</span>` : ''}${w.price ? `<span>${w.price}</span>` : ''}</p>
+          ${w.description ? `<p class="wcard__desc">${w.description}</p>` : ''}
+        </div>
+        <div class="wcard__go">
+          <a class="btn ${full ? 'btn--ghost btn--light' : 'btn--cream'} btn--sm" href="${DM}" target="_blank" rel="noopener" data-join="${w.id}"><svg><use href="#ico-insta"/></svg>${full ? 'Bekleme listesi' : 'Katıl'}</a>
+        </div>
+      </article>`;
+  };
+
+  function renderCal() {
+    const y = viewM.getFullYear(), m = viewM.getMonth(), today = todayISO();
+    const label = viewM.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7; // haftanın ilk günü Pazartesi
+    let cells = '<span aria-hidden="true"></span>'.repeat(lead);
+    for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
+      const iso = isoOf(new Date(y, m, d)), ws = byDay[iso];
+      const cls = ['wcal__day', iso < today && 'is-past', iso === today && 'is-today', ws && 'has-ws',
+        ws && ws.every((w) => w.status === 'full') && 'is-full', iso === selDay && 'is-sel'].filter(Boolean).join(' ');
+      cells += ws
+        ? `<button class="${cls}" data-wday="${iso}" aria-pressed="${iso === selDay}" aria-label="${d} ${label}: ${ws.length} atölye">${d}</button>`
+        : `<span class="${cls}">${d}</span>`;
+    }
+    wcalMonth.innerHTML = `
+      <div class="wcal__nav">
+        <button type="button" data-wnav="-1" aria-label="Önceki ay" ${viewM <= minM ? 'disabled' : ''}><svg><use href="#arrow"/></svg></button>
+        <b>${label}</b>
+        <button type="button" data-wnav="1" aria-label="Sonraki ay" ${viewM >= maxM ? 'disabled' : ''}><svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="wcal__wd" aria-hidden="true">${WD.map((w) => `<span>${w}</span>`).join('')}</div>
+      <div class="wcal__days">${cells}</div>
+      ${WORKSHOPS.length ? '<p class="wcal__legend"><span><i></i>Atölye var</span><span><i class="full"></i>Kontenjan dolu</span></p>' : ''}`;
+
+    const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const inMonth = WORKSHOPS.filter((w) => w.day.startsWith(prefix));
+    wcalList.innerHTML = !WORKSHOPS.length
+      ? `<div class="wcal__empty"><p>Yeni atölye tarihleri çok yakında burada. Açılır açılmaz haber almak için bize yazın.</p>
+           <a class="btn btn--cream btn--sm" href="${DM}" target="_blank" rel="noopener"><svg><use href="#ico-insta"/></svg>Haber ver</a></div>`
+      : inMonth.length ? inMonth.map(wcardHTML).join('')
+      : `<div class="wcal__empty"><p>${label} için planlanmış atölye yok. Diğer aylara oklarla göz atabilirsiniz.</p></div>`;
+  }
+  renderCal();
+
+  wcalMonth.addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-wnav]');
+    if (nav) { viewM = new Date(viewM.getFullYear(), viewM.getMonth() + +nav.dataset.wnav, 1); selDay = null; renderCal(); window.ScrollTrigger?.refresh(); return; }
+    const day = e.target.closest('[data-wday]'); if (!day) return;
+    selDay = selDay === day.dataset.wday ? null : day.dataset.wday;
+    renderCal(); window.ScrollTrigger?.refresh();
+    const card = selDay && $(`[data-wcard="${selDay}"]`, wcalList);
+    if (card && matchMedia('(max-width: 900px)').matches) {
+      lenis ? lenis.scrollTo(card, { offset: -110, duration: 1 }) : card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+
+  // Katıl → Instagram DM açılır, hazır mesaj panoya kopyalanır
+  wcalList.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-join]'); if (!a) return;
+    const w = WORKSHOPS.find((x) => x.id === a.dataset.join); if (!w) return;
+    const title = $('h4', a.closest('.wcard')).textContent;
+    const when = dayOf(w.day).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (w.start_time ? `, ${hm(w.start_time)}` : '');
+    const msg = w.status === 'full'
+      ? `Merhaba! “${title}” (${when}) için bekleme listesine yazılmak istiyorum.`
+      : `Merhaba! “${title}” (${when}) için yer ayırtmak istiyorum.`;
+    navigator.clipboard?.writeText(msg)
+      .then(() => toast('Mesajınız kopyalandı. Instagram\'da yapıştırıp gönderebilirsiniz.'))
+      .catch(() => {});
+  });
+
+  // Takvimde tarih varsa üstteki düğme takvime götürsün
+  if (WORKSHOPS.length) {
+    const cta = $('.atelier__cta .btn');
+    if (cta) { cta.href = '#takvim'; cta.removeAttribute('target'); cta.removeAttribute('rel'); cta.innerHTML = '<svg><use href="#ico-cal"/></svg> Takvime Göz At'; }
+  }
+
   /* ---------------- Copy e-mail ---------------- */
   $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); toast('E-posta adresi kopyalandı'); }
@@ -447,6 +550,7 @@
   gsap.fromTo('.giftbox__img img', { clipPath: 'inset(12% 10% 12% 10% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 18px)', ease: 'none', scrollTrigger: { trigger: '.giftbox', start: 'top 90%', end: 'top 35%', scrub: true } });
   reveal('.giftbox__body', { y: 40 });
   reveal('.atelier__body', { y: 40 });
+  reveal('.wcal', { y: 40 });
   gsap.from('.atelier__facts li', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.atelier__facts', start: 'top 90%', once: true } });
   gsap.from('.filter', { opacity: 0, y: 30, scale: .9, duration: 1, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.filters', start: 'top 90%', once: true } });
   gsap.from('.product-grid .card', { opacity: 0, y: 60, duration: 1.1, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.product-grid', start: 'top 85%', once: true } });
