@@ -78,6 +78,11 @@
     .datechip { width: 64px; height: 64px; border-radius: 8px; background: var(--olive); color: var(--cream); display: grid; place-content: center; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; }
     .datechip b { display: block; font: 600 26px/1 var(--f-display); letter-spacing: 0; }
     input[type=date], input[type=time] { width: 100%; padding: 9px 12px; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; outline: none; min-height: 44px; }
+    .statchip { width: 64px; height: 64px; border-radius: 8px; display: grid; place-items: center; text-align: center; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; line-height: 1.15; padding: 4px; background: var(--paper-2); color: var(--muted); }
+    .statchip--new { background: var(--berry); color: #fff; }
+    .statchip--planned { background: #A9844A; color: #fff; }
+    .statchip--done { background: var(--olive); color: var(--cream); }
+    .list-head__acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
     .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r); }
 
@@ -107,7 +112,9 @@
       h1 { font-size: 28px; }
       .list-head { flex-direction: column; }
       .rowi { grid-template-columns: auto 52px 1fr; }
-      .rowi img, .rowi .datechip { width: 52px; height: 52px; }
+      .rowi img, .rowi .datechip, .rowi .statchip { width: 52px; height: 52px; }
+      .statchip { font-size: 9px; }
+      .list-head__acts { justify-content: flex-start; }
       .datechip b { font-size: 22px; }
       .rowi__acts { grid-column: 2 / -1; }
       .imgbox { grid-template-columns: 1fr; }
@@ -164,7 +171,10 @@
       <nav class="tabs" role="tablist" data-tabs></nav>
       <div class="list-head">
         <div><h1 data-list-title></h1><p class="muted" data-list-hint></p></div>
-        <button class="btn" data-new>+ Yeni ekle</button>
+        <div class="list-head__acts">
+          <button class="btn btn--ghost" data-export hidden>Yapay zeka için kopyala</button>
+          <button class="btn" data-new>+ Yeni ekle</button>
+        </div>
       </div>
       <ul class="rows" data-rows></ul>
     </section>
@@ -206,6 +216,11 @@
     const CATS = { kek: 'Kek & Brownie', serbetli: 'Şerbetli & Geleneksel', hamur: 'Hamur İşi', saglikli: 'Sağlıklı' };
     const GRPS = { dunya: 'Dünya pastaneleri', anadolu: 'Anadolu & Balkanlar' };
     const WS_STATUS = { open: 'Kayıt açık', few: 'Son birkaç yer', full: 'Kontenjan doldu' };
+    const FB_AREAS = { genel: 'Genel', 'ana-sayfa': 'Ana sayfa', atolyeler: 'Atölyeler / takvim', urunler: 'Ürünler', tarifler: 'Tarif defteri', arsiv: 'Tarif arşivi', instagram: 'Instagram bölümü', iletisim: 'İletişim / alt kısım', yonetim: 'Yönetim paneli', diger: 'Diğer' };
+    const FB_PRIOS = { normal: 'Normal', high: 'Yüksek', low: 'Düşük' };
+    const FB_STATUS = { new: 'Yeni', planned: 'Planlandı', done: 'Yapıldı', declined: 'Yapılmayacak' };
+    const FB_RANK = { new: 0, planned: 1, done: 2, declined: 3 };
+    const fmtStamp = (ts) => (ts ? new Date(ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
     const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const hm = (t) => (t ? String(t).slice(0, 5) : '');
     const dayDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -283,8 +298,31 @@
           { k: 'published', l: 'Sitede göster', t: 'check' },
         ],
       },
+      feedback: {
+        label: 'İstekler', key: 'id', noMove: true, newLabel: '+ Yeni istek', exportable: true,
+        savedMsg: 'İsteğiniz kaydedildi. Bir sonraki geliştirme turunda ele alınacak.',
+        hint: 'Sitede değişmesini ya da eklenmesini istediğiniz her şeyi buraya yazın. İstekler sadece yöneticilere görünür; bir sonraki geliştirme turunda yapay zeka bu listeyi okuyup değişiklikleri yapar.',
+        empty: 'Henüz istek yok. “+ Yeni istek” ile ilk isteğinizi yazın.',
+        delNote: 'Bu işlem geri alınamaz. İstek yapıldıysa silmek yerine durumunu “Yapıldı” yapabilirsiniz.',
+        title: (f) => { const t = String(f.body || '').trim().split('\n')[0]; return t.length > 90 ? t.slice(0, 88) + '…' : t; },
+        sub: (f) => [FB_AREAS[f.area], f.author_email, fmtStamp(f.created_at)].filter(Boolean).join(' · '),
+        badge: (f) => (f.priority === 'high' ? 'Öncelikli' : ''),
+        thumb: (f) => `<span class="statchip statchip--${esc(f.status)}">${esc(FB_STATUS[f.status] || '')}</span>`,
+        order: (a, b) => (FB_RANK[a.status] - FB_RANK[b.status]) || (b.created_at || '').localeCompare(a.created_at || ''),
+        blank: () => ({ area: 'genel', priority: 'normal' }),
+        fields: [
+          { k: 'body', l: 'İsteğiniz', t: 'textarea', req: true, tall: true,
+            ph: 'Ör: Atölye kartlarında ücretin yanında “malzemeler dahil” yazsın.\nÖr: Ana sayfadaki büyük fotoğraf yerine yeni kurabiye fotoğrafını kullanalım.',
+            hint: 'Ne görmek istediğinizi, nerede ve neden istediğinizi kendi cümlelerinizle yazın. Ne kadar açık olursa o kadar iyi.' },
+          { row: [{ k: 'area', l: 'Sitenin hangi bölümü?', t: 'select', opts: FB_AREAS }, { k: 'priority', l: 'Öncelik', t: 'select', opts: FB_PRIOS }] },
+          { k: 'img', l: 'Ekran görüntüsü ya da örnek fotoğraf (isteğe bağlı)', t: 'image', min: 0 },
+          { k: 'status', l: 'Durum', t: 'select', opts: FB_STATUS, editOnly: true },
+          { k: 'dev_note', l: 'Geliştirici notu', t: 'textarea', editOnly: true, hint: 'Ne yapıldığı ya da neden yapılmadığı. Geliştirme turundan sonra doldurulur.' },
+        ],
+      },
     };
-    const flatFields = (type) => TYPES[type].fields.flatMap((f) => f.row || [f]);
+    const visibleField = (f) => !(f.editOnly && !editing);
+    const flatFields = (type) => TYPES[type].fields.flatMap((f) => f.row || [f]).filter(visibleField);
 
     /* ---------------- Yardımcılar ---------------- */
     let toastT;
@@ -389,6 +427,8 @@
         `<button class="tab${k === tab ? ' is-on' : ''}" role="tab" aria-selected="${k === tab}" data-tab="${k}">${t.label}</button>`).join('');
       $('[data-list-title]').textContent = TYPES[tab].label;
       $('[data-list-hint]').textContent = TYPES[tab].hint;
+      $('[data-new]').textContent = TYPES[tab].newLabel || '+ Yeni ekle';
+      $('[data-export]').hidden = !TYPES[tab].exportable;
     }
     $('[data-tabs]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return;
@@ -420,7 +460,7 @@
             <button class="btn btn--ghost btn--sm" data-edit="${i}">Düzenle</button>
             <button class="btn btn--danger btn--sm" data-del="${i}">Sil</button>
           </div>
-        </li>`).join('') : '<li class="empty">Henüz kayıt yok. “+ Yeni ekle” ile başlayın.</li>';
+        </li>`).join('') : `<li class="empty">${esc(T.empty || 'Henüz kayıt yok. “+ Yeni ekle” ile başlayın.')}</li>`;
     }
 
     $('[data-rows]').addEventListener('click', async (e) => {
@@ -447,7 +487,7 @@
 
     async function removeRow(r) {
       const T = TYPES[tab];
-      if (!confirm(`“${T.title(r)}” silinsin mi?\n\nBu işlem geri alınamaz. Sadece gizlemek isterseniz “Düzenle”den “Sitede göster” işaretini kaldırın.`)) return;
+      if (!confirm(`“${T.title(r)}” silinsin mi?\n\n${T.delNote || 'Bu işlem geri alınamaz. Sadece gizlemek isterseniz “Düzenle”den “Sitede göster” işaretini kaldırın.'}`)) return;
       const { error } = await sb.from(tab).delete().eq(T.key, r[T.key]);
       if (error) return toast(friendly(error), true);
       const p = storagePath(r.img);
@@ -457,6 +497,31 @@
     }
 
     $('[data-new]').addEventListener('click', () => openEditor(null));
+
+    /* ---------------- İstekler → yapay zeka için dışa aktarma ---------------- */
+    $('[data-export]').addEventListener('click', async () => {
+      const open = rows.filter((r) => r.status === 'new' || r.status === 'planned')
+        .sort((a, b) => (b.priority === 'high') - (a.priority === 'high') || (a.created_at || '').localeCompare(b.created_at || ''));
+      if (!open.length) return toast('Kopyalanacak açık istek yok.');
+      const md = [
+        `# Rustik Bakery — site geliştirme istekleri (${new Date().toLocaleDateString('tr-TR')})`,
+        '',
+        `Aşağıda site yöneticilerinin yönetim panelinden yazdığı ${open.length} açık istek var. Bunları rustikbakery.com.tr sitesinde (bu repo) uygula. Her istek için ne yaptığını ya da neden yapmadığını kısaca yaz; ben de panelde isteğin durumunu ve geliştirici notunu güncelleyeceğim.`,
+        '',
+        ...open.flatMap((r, i) => [
+          `## ${i + 1}. ${FB_AREAS[r.area] || r.area}${r.priority === 'high' ? ' · YÜKSEK ÖNCELİK' : r.priority === 'low' ? ' · düşük öncelik' : ''} · ${FB_STATUS[r.status]}`,
+          `- Gönderen: ${r.author_email || 'bilinmiyor'}, ${fmtStamp(r.created_at)}`,
+          `- Kayıt no: ${r.id}`,
+          ...(r.img ? [`- Görsel: ${pic(r.img)}`] : []),
+          ...(r.dev_note ? [`- Önceki not: ${r.dev_note}`] : []),
+          '',
+          ...String(r.body).trim().split('\n').map((l) => `> ${l}`),
+          '',
+        ]),
+      ].join('\n');
+      try { await navigator.clipboard.writeText(md); toast(`${open.length} açık istek kopyalandı. Claude'a yapıştırabilirsiniz.`); }
+      catch { toast('Kopyalanamadı. Tarayıcı panoya erişim izni vermedi.', true); }
+    });
 
     /* ---------------- Düzenleme ---------------- */
     let editing = null, draft = null, dirty = false, slugTouched = false;
@@ -470,7 +535,7 @@
           return `<label class="f">${label}<select name="${f.k}">${Object.entries(f.opts).map(([k, l]) =>
             `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${hint}</label>`;
         case 'textarea':
-          return `<label class="f">${label}<textarea name="${f.k}">${esc(v)}</textarea>${hint}</label>`;
+          return `<label class="f">${label}<textarea name="${f.k}" placeholder="${esc(f.ph || '')}"${f.tall ? ' style="min-height:180px"' : ''}>${esc(v)}</textarea>${hint}</label>`;
         case 'date':
           return `<label class="f">${label}<input type="date" name="${f.k}" value="${esc(v)}" />${hint}</label>`;
         case 'time':
@@ -492,7 +557,7 @@
               <div class="imgbox__pv${f.focus ? ' is-focus' : ''}" data-pv>${previewInner()}</div>
               <div>
                 <span class="btn btn--ghost file-btn">${v ? 'Fotoğrafı değiştir' : 'Fotoğraf seç'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-file /></span>
-                <small>En az ${IMG_MIN} piksel genişliğinde, net bir fotoğraf seçin. Fotoğraf yüklenmeden önce otomatik olarak küçültülür.</small>
+                <small>${(f.min ?? IMG_MIN) ? `En az ${f.min ?? IMG_MIN} piksel genişliğinde, net bir fotoğraf seçin. ` : ''}Fotoğraf yüklenmeden önce otomatik olarak küçültülür.</small>
                 ${f.focus ? '<small><b>Odak noktası:</b> Kartlarda fotoğraf kırpılır. Önizlemede tatlının ortasına dokunarak hangi kısmın görüneceğini seçin.</small>' : ''}
                 <small data-img-status></small>
               </div>
@@ -522,8 +587,8 @@
       draft = row ? structuredClone(row) : TYPES[tab].blank();
       dirty = false; slugTouched = !!row;
       $('[data-edit-title]').textContent = row ? TYPES[tab].title(row) : `Yeni · ${TYPES[tab].label}`;
-      $('[data-fields]').innerHTML = TYPES[tab].fields.map((f) =>
-        f.row ? `<div class="row2">${f.row.map(fieldHTML).join('')}</div>` : fieldHTML(f)).join('');
+      $('[data-fields]').innerHTML = TYPES[tab].fields.filter(visibleField).map((f) =>
+        f.row ? `<div class="row2">${f.row.filter(visibleField).map(fieldHTML).join('')}</div>` : fieldHTML(f)).join('');
       $('[data-form-err]').textContent = '';
       show('edit');
     }
@@ -556,7 +621,7 @@
       const st = $('[data-img-status]');
       st.textContent = 'Fotoğraf hazırlanıyor…';
       try {
-        const out = await prepImage(file);
+        const out = await prepImage(file, flatFields(tab).find((f) => f.t === 'image')?.min ?? IMG_MIN);
         draft._blob = out.blob; draft._preview = out.preview; dirty = true;
         $('[data-pv]').innerHTML = previewInner();
         st.textContent = `Hazır: ${out.w}×${out.h} px. Kaydettiğinizde yüklenecek.`;
@@ -566,7 +631,7 @@
       }
     });
 
-    async function prepImage(file) {
+    async function prepImage(file, min = IMG_MIN) {
       const url = URL.createObjectURL(file);
       const im = await new Promise((res, rej) => {
         const i = new Image();
@@ -575,7 +640,7 @@
         i.src = url;
       });
       const w = im.naturalWidth, h = im.naturalHeight, long = Math.max(w, h);
-      if (long < IMG_MIN) { URL.revokeObjectURL(url); throw new Error(`Bu fotoğraf çok küçük (${w}×${h}). En az ${IMG_MIN} piksellik, net bir fotoğraf seçin.`); }
+      if (long < min) { URL.revokeObjectURL(url); throw new Error(`Bu fotoğraf çok küçük (${w}×${h}). En az ${min} piksellik, net bir fotoğraf seçin.`); }
       const s = Math.min(1, IMG_MAX / long);
       const c = document.createElement('canvas');
       c.width = Math.round(w * s); c.height = Math.round(h * s);
@@ -645,7 +710,7 @@
         }
         if (uploaded && oldImg && storagePath(oldImg)) await sb.storage.from(cfg.bucket).remove([storagePath(oldImg)]);
         dirty = false;
-        toast('Kaydedildi. Sitede hemen görünür.');
+        toast(T.savedMsg || 'Kaydedildi. Sitede hemen görünür.');
         show('list'); loadRows();
       } catch (err) {
         if (uploaded) await sb.storage.from(cfg.bucket).remove([uploaded]);
