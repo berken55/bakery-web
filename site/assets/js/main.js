@@ -176,6 +176,37 @@
     : ARCHIVE_LOCAL.map((a) => ({ ...a, img: `hd/${a.img}.jpg` }));
   const WORKSHOPS = remote?.workshops || [];
 
+  // Google'ın etkinlik sonuçları için atölyeleri yapılandırılmış veri (Event) olarak ekle
+  if (WORKSHOPS.length) {
+    const plain = (s) => { const t = document.createElement('textarea'); t.innerHTML = s || ''; return t.value; };
+    const at = (day, time) => time ? `${day}T${time.slice(0, 5)}:00+03:00` : day;
+    const status = { open: 'InStock', few: 'LimitedAvailability', full: 'SoldOut' };
+    const events = WORKSHOPS.map((w) => {
+      const price = parseFloat(plain(w.price).replace(/[^\d,]/g, '').replace(',', '.'));
+      return {
+        '@type': 'Event',
+        name: plain(w.title),
+        description: plain(w.description) || `Rustik Bakery'de uygulamalı pastacılık atölyesi: ${plain(w.title)}`,
+        startDate: at(w.day, w.start_time),
+        ...(w.end_time ? { endDate: at(w.day, w.end_time) } : {}),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        image: 'https://rustikbakery.com.tr/assets/img/home/card-atolye.jpg',
+        url: 'https://rustikbakery.com.tr/#takvim',
+        location: { '@type': 'Place', name: 'Rustik Bakery Atölye',
+          address: { '@type': 'PostalAddress', addressLocality: 'Ankara', addressCountry: 'TR' } },
+        organizer: { '@type': 'Organization', name: 'Rustik Bakery', url: 'https://rustikbakery.com.tr/' },
+        performer: { '@type': 'Person', name: 'Elif Sena Kılıç' },
+        ...(price > 0 ? { offers: { '@type': 'Offer', price, priceCurrency: 'TRY',
+          availability: `https://schema.org/${status[w.status] || 'InStock'}`, url: 'https://rustikbakery.com.tr/#takvim' } } : {}),
+      };
+    });
+    const s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': events });
+    document.head.appendChild(s);
+  }
+
   // View Transition with a fallback: if rendering is paused, update anyway
   function withVT(fn) {
     if (!document.startViewTransition || reduced) return fn();

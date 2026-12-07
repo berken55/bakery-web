@@ -1,0 +1,21 @@
+# Site her güncellendiğinde Bing, Yandex, Seznam, Naver vb. arama motorlarına (IndexNow) haber verir.
+# Google IndexNow kullanmaz; Google için Search Console'daki sitemap.xml yeterlidir.
+name: indexnow
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cloudflare yayınını bekle
+        run: sleep 120
+      - name: IndexNow'a bildir
+        run: |
+          curl -sS -o /dev/null -w "IndexNow: %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"rustikbakery.com.tr","key":"1f79ac2af00bd487a73fe267178292f8","keyLocation":"https://rustikbakery.com.tr/1f79ac2af00bd487a73fe267178292f8.txt","urlList":["https://rustikbakery.com.tr/"]}'
